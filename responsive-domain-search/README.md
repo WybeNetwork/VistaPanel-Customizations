@@ -1,7 +1,7 @@
 # Responsive Domain Search  
 
 ## What does it do?  
-It makes the VistaPanel search form responsive, so that it does not break the vP theme(s).
+During the Paper Lantern times, this script made the VistaPanel search form responsive, so that it would not break the vP theme(s). In the Jupiter era the search form is already responsive, so this script is likely not needed. Still, if you choose to use it, it rebuilds the domain search form to a version with our styling.
 
 ## Where should I put it?  
 You can put it anywhere, although we recommend to put it on the Header or Footer Advert Area.  
@@ -54,4 +54,5 @@ Do not forget to remove the comment lines symbols (``/* OPTIONAL``and ``*/``) if
 * Modified on 30 September 2018 by [PlanetCloud](https://github.com/PlanetTheCloud)  
 * Modified on 22 November 2018 by [Anyx](https://github.com/4yx)
 * Modified on 06 August 2022 by [Anyx](https://github.com/4yx)
-* Last modified on 09 November 2023 by [SpookyKipper](https://github.com/SpookyKipper)
+* Modified on 09 November 2023 by [SpookyKipper](https://github.com/SpookyKipper)
+* Last modified on 28 December 2026 by [Anyx](https://github.com/4yx)

@@ -25,7 +25,7 @@ const AlterVP = {
     logo: "logo.png",
     protocol: "https",
     theme: "dark",
-    category: "normal", // normal, lite, lightspace
+    category: "default", // default, gradient, lite, lightspace, custom, paper-lantern-customizations
     credits: {
     	desc: "AlterVP",
     	logo: "small-logo.png"
@@ -50,7 +50,7 @@ const AlterVP = {
     logo: "logo.png",
     protocol: "https",
     theme: "dark",
-    category: "normal", // normal, lite, lightspace
+    category: "default", // default, gradient, lite, lightspace, custom, paper-lantern-customizations
     credits: {
     	desc: "AlterVP",
     	logo: "small-logo.png"
@@ -67,7 +67,7 @@ const AlterVP = {
     logo: "logo.png",
     protocol: "https",
     theme: "dark",
-    category: "normal", // normal, lite, lightspace
+    category: "default", // default, gradient, lite, lightspace, custom, paper-lantern-customizations
     credits: {
     	desc: "AlterVP",
     	logo: "small-logo.png"
@@ -83,4 +83,5 @@ Feel free to remove the comment line symbol (``//``) that explains the type of t
 * Modified on 14 September 2018 by [woxly](https://github.com/woxly) 
 * Lost in time
 * Recreated on 30 August and modified on 03 September 2022 by [Anyx](https://github.com/4yx)
-* Last modified on 13 September 2022 by [Anyx](https://github.com/4yx)
+* Modified on 13 September 2022 by [Anyx](https://github.com/4yx)
+* Last modified on 28 December 2026 by [Anyx](https://github.com/4yx)

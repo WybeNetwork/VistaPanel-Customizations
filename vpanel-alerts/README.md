@@ -67,6 +67,11 @@ Example configuration
 
 ## Changelog
 ```html
+Version 1.0.3 | December 28th, 2026
+- Update for Jupiter
+```
+
+```html
 Version 1.0.2 | October 30th, 2022
 - Deprecated "Display to limited number of users (by list of username)" as it could be a security risk
 - Fixed Bugs

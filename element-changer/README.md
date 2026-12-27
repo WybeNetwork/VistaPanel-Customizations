@@ -51,7 +51,7 @@ The names might be different than the ones appearing on the panel, so we are lis
 
 ``link`` contains the URL you wish for your new element to have. 
 
-``icon`` holds the full URL to the image you wish your new element to have as an icon. 
+``icon`` holds the full URL to the image you wish your new element to have as an icon. You can also pass a Bootstrap Icons name (for example ``stars`` or ``bi-stars``) instead of an image URL.
 
 Finally, you can enter any text in ``search_text`` that will be used for the search utility the panel offers (to locate your element). Words are divided by spaces.
 
@@ -216,4 +216,5 @@ var changeElements = [
 * Created on 15th September 2022 by [Anyx](https://github.com/4yx)
 * Modified on 15th September 2022 by [PlanetCloud](https://github.com/PlanetTheCloud)
 * Modified on 19th September 2022 by [PlanetCloud](https://github.com/PlanetTheCloud)
-* Last modified on 1st May 2022 by [PlanetCloud](https://github.com/PlanetTheCloud)
+* Modified on 1st May 2022 by [PlanetCloud](https://github.com/PlanetTheCloud)
+* Last modified on 28th December 2026 by [Anyx](https://github.com/4yx)

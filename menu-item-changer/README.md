@@ -6,7 +6,7 @@ This script enables you to add, modify and delete items in user navigation dropd
 - Modify default menu items icon, title or link
 - Remove default menu items
 - Compatible with all themes available at [VistaPanel Themes](https://github.com/WybeNetwork/VistaPanel-Themes)
-- Default Icons (Added by default [Font Awesome](https://fontawesome.com/v4/icons/))
+- Default Icons (Bootstrap Icons)
 
 ## How to Install?
 Add this code in the footer advert area to load the script,
@@ -44,7 +44,7 @@ Example configuration
                     name: 'Change Language',
                     newName: 'Any New Name', // Optional: Replace default name of item with this name
                     url: 'https://new-link.tld', // Optional: Replace default link with this link
-                    icon: 'f1f2', // Optional: Replace default icon with this icon (Icon unicode can be obtained from fontawesome)
+                    icon: 'stars', // Optional: Replace default icon with this Bootstrap Icon name
                     action: 'modify' // Action to perform
                     // One of the option must be specified to modify the default item
                 },
@@ -52,7 +52,7 @@ Example configuration
                 {
                     name: 'Item Name', // Required: Name of item you are adding to menu
                     url: 'https://example.tld/item', // Required: URL to which that item links.
-                    icon: 'f1f2', // Required: Icon for that new item (must be a unicode from fontawesome)
+                    icon: 'stars', // Required: Bootstrap Icon name for that new item (e.g. stars or bi-stars)
                     order: 2, // Optional: Item will be added after 2nd Item in menu. 0 can be used to add item in start and it can be left to add item at last.
                     action: 'add' // action to perform
                 }
@@ -61,7 +61,7 @@ Example configuration
 </script>
 ```
 
-You can add new fontawesome icons by loading the stylesheet of fontawesome new version through their CDN and then you can use the unicode of new icons.
+Icons use Bootstrap Icons names such as `stars` or `bi-stars`.
 
 ## Items `array`
 Array of objects with different properties
@@ -71,7 +71,7 @@ Array of objects with different properties
 |-----------------|----------|--------------------------------|
 | name `string`   | required | 'New Item'                     |
 | url `string`    | required | 'https://example.tld/new-item' |
-| icon `string`   | required | 'f1f2'                         |
+| icon `string`   | required | 'stars'                        |
 | order `int`     | optional | 0                              |
 | action `string` | required | 'add'                          |
 
@@ -85,7 +85,7 @@ If **0** is specified then element will be added at first position and If **n** 
 | name `string`    | required | 'Change Password'              |
 | newName `string` | Optional | 'New Item Name'                |
 | url `string`     | Optional | 'https://example.tld/new' |
-| icon `string`    | Optional | 'f1f2'                         |
+| icon `string`    | Optional | 'stars'                        |
 | action `string`  | required | 'modify'                       |
 
 To modify an item at least one of the three options must be modified.
@@ -97,6 +97,11 @@ To modify an item at least one of the three options must be modified.
 | action `string`  | required | 'remove'          |
 
 ## Changelog
+```html
+Version 1.0.1 | December 28th, 2026
+- Update for Jupiter
+```
+
 ```html
 Version 1.0.0 | October 19th, 2020
 - Initial Release

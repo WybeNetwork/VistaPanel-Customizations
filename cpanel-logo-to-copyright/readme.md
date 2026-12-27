@@ -3,6 +3,8 @@
 ## What does it do?  
 It changes the cPanel logo at the footer to your company logo.
 
+> **Jupiter panels:** Jupiter's footer doesn't include the old cPanel logo/version markup, so the script adds your logo and copyright line to `.jp-footer-row`.
+
 ## Where should I put it?  
 You can put it anywhere, although we recommend to put it on the Footer Advert Area.  
 

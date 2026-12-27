@@ -1,10 +1,11 @@
 /*! @preserve
 * Project: Theme Switcher
-* Version: 2.0.3
+* Version: 2.0.4
 * Description: Allows you to add an option in your MyOwnFreeHost vPanel to allow users to switch to any theme that they want
 * Author: Wybe Network (https://wybenetwork.com/)
 * Created: AA22Dev (October 14th, 2022)
 * Updated: AA22Dev (October 16th, 2022)
+* Last Modified: Anyx (December 28th, 2026)
 * Thanks to PlanetCloud for Code Optimization tips
 * Docs: https://docs.wybenetwork.com/
 *
@@ -20,64 +21,176 @@ class ThemeSwitcher {
 
     constructor(themeList, args={}) {
         this.#themeList = themeList;
-        this.#defaultThemeName = (args.default) ? `${args.default.dir}___${args.default.type}` : null;
+        this.#defaultThemeName = (args.default) ? this.#themeKey(args.default) : null;
         this.#position = args.position ?? 'bottom';
-        this.#baseURL = args.baseURL ?? 'https://vpt.cdn.wybenetwork.com/';
+        this.#baseURL = args.baseURL ?? 'https://themes.wybenetwork.com/';
+        if (!this.#baseURL.endsWith('/')) {
+            this.#baseURL += '/';
+        }
 
         const cookie = localStorage.getItem("wnCurTheme");
+        const validCookie = cookie && this.#isKnownTheme(cookie) ? cookie : null;
+        if (cookie && !validCookie) {
+            localStorage.removeItem("wnCurTheme");
+        }
 
-        this.curTheme = cookie ?? 'Default';
-        if (cookie || args.default) this.setActiveStyle((args.default && !cookie) ? this.#defaultThemeName : this.curTheme);
+        this.curTheme = validCookie ?? 'Default';
+        if (validCookie || args.default) this.setActiveStyle((args.default && !validCookie) ? this.#defaultThemeName : this.curTheme);
 
-        document.addEventListener('readystatechange', event => {
-            if (event.target.readyState === "complete") this.insertElement();
-        });
+        const init = () => this.insertElement();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init, { once: true });
+        } else {
+            init();
+        }
+    }
+
+    #themeKey(theme) {
+        return `${theme.category}___${theme.dir}`;
+    }
+
+    #isKnownTheme(value) {
+        if (this.#defaultThemeName === value) {
+            return true;
+        }
+        return this.#themeList.some((theme) => this.#themeKey(theme) === value);
     }
 
     #insertBottom() {
-        let el = `<form><select id="wn-theme-switcher" onchange="wnThemeSwitcher.setActiveStyle(value);" name="ext">`;
+        const target = document.getElementById("content") ||
+            document.querySelector(".jp-page-inner") ||
+            document.getElementById("jp-page");
+        if (!target) return;
 
-        el += `<option value="${this.#defaultThemeName ?? 'default___normal'}" ${((this.#defaultThemeName === this.curTheme) || (this.curTheme === 'Default')) ? 'selected' : ''}>Default</option>`;
+        const form = document.createElement('form');
+        form.className = 'wn-theme-switcher-form';
+
+        const select = document.createElement('select');
+        select.id = 'wn-theme-switcher';
+        select.name = 'ext';
+        select.className = 'form-control';
+        select.setAttribute('aria-label', 'Theme');
+        select.style.maxWidth = '260px';
+        select.style.marginTop = '16px';
+
+        const defaultValue = this.#defaultThemeName ?? 'default___normal';
+        const defaultOption = document.createElement('option');
+        defaultOption.value = defaultValue;
+        defaultOption.textContent = 'Default';
+        if ((this.#defaultThemeName === this.curTheme) || (this.curTheme === 'Default')) {
+            defaultOption.selected = true;
+        }
+        select.appendChild(defaultOption);
 
         this.#themeList.forEach((val) => {
-            el += `<option value="${val.dir}___${val.type}" ${((val.dir + '___' + val.type) === this.curTheme) ? 'selected' : ''}>${val.title}</option>`;
+            const option = document.createElement('option');
+            option.value = this.#themeKey(val);
+            option.textContent = val.title;
+            if (option.value === this.curTheme) {
+                option.selected = true;
+            }
+            select.appendChild(option);
         });
 
-        el += `</select></form>`;
-        document.getElementById("content").insertAdjacentHTML('beforeend', el);
+        select.addEventListener('change', () => this.setActiveStyle(select.value));
+        form.appendChild(select);
+        target.appendChild(form);
+    }
+
+    #findMenu() {
+        const box = document.getElementById('jpUserMenu');
+        return box ? box.querySelector('.jp-dropdown-menu') : null;
+    }
+
+    #closeUserMenu() {
+        const box = document.getElementById('jpUserMenu');
+        if (!box) return;
+        box.classList.remove('is-open');
+        const btn = box.querySelector('.jp-user-btn');
+        if (btn) {
+            btn.setAttribute('aria-expanded', 'false');
+        }
     }
 
     #insertUserNav() {
-        const style = document.createElement('style');
-        style.innerHTML = `#wnThemeSwitcher #lnkUserPrefChangePwd:before {
-            content: "\\f1fc"!important;
-        }`;
-        document.head.appendChild(style);
-        const el = document.getElementById('lnkUserPrefChangeLang').parentElement;
+        const menu = this.#findMenu();
+        if (!menu) return;
+
+        const langAnchor = menu.querySelector('a[href*="option=changelanguage"]');
+        const langItem = langAnchor && langAnchor.closest('li');
+        const items = Array.prototype.filter.call(menu.children, el => {
+            return el.tagName === 'LI' &&
+                !el.classList.contains('jp-divider') &&
+                !el.classList.contains('jp-dropdown-user');
+        });
+        const refItem = langItem || items[0] || null;
+
         const newEl = document.createElement('li');
-        newEl.setAttribute('id', 'wnThemeSwitcher')
+        newEl.id = 'wnThemeSwitcher';
         const newSub = document.createElement('a');
-        newSub.setAttribute('id', 'lnkUserPrefChangePwd');
         newSub.setAttribute('href', '#');
-        newSub.setAttribute('onclick', `wnThemeSwitcher.themeOptions();`);
-        newSub.innerHTML = 'Change Theme';
+        newSub.setAttribute('role', 'menuitem');
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-palette';
+        icon.setAttribute('aria-hidden', 'true');
+        newSub.appendChild(icon);
+        newSub.appendChild(document.createTextNode('Change Theme'));
+        newSub.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            this.themeOptions();
+        });
         newEl.appendChild(newSub);
-        el.parentNode.insertBefore(newEl, el.nextSibling);
+
+        if (refItem && refItem.parentNode) {
+            refItem.parentNode.insertBefore(newEl, refItem.nextSibling);
+        } else {
+            menu.appendChild(newEl);
+        }
     }
 
     themeOptions() {
-        const el = document.getElementById('lnkUserPrefChangeLang').parentElement.parentElement;
-        const newEl = document.createElement('ul');
-        newEl.setAttribute('id', 'wnThemeSwitcherOptions');
-        newEl.setAttribute('class', 'dropdown-menu dropdown-menu-right');
-        newEl.setAttribute('style', 'display: block;');
-        let html = '';
-        html += `<li><a href="#" onclick="wnThemeSwitcher.setActiveStyle('${this.#defaultThemeName ?? 'default___normal'}');">Default</a></li>`;
+        const menu = this.#findMenu();
+        if (!menu) return;
+
+        const existing = document.getElementById('wnThemeSwitcherOptions');
+        if (existing) {
+            existing.remove();
+            return;
+        }
+        const trigger = document.getElementById('wnThemeSwitcher');
+        if (!trigger) return;
+
+        const holder = document.createElement('li');
+        holder.id = 'wnThemeSwitcherOptions';
+        holder.setAttribute('role', 'presentation');
+        const list = document.createElement('ul');
+        list.style.cssText = 'list-style:none;margin:0;padding:0;';
+
+        const addOption = (value, title) => {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.setAttribute('href', '#');
+            a.setAttribute('role', 'menuitem');
+            a.style.paddingLeft = '42px';
+            a.textContent = title;
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.setActiveStyle(value);
+                this.#closeUserMenu();
+            });
+            li.appendChild(a);
+            list.appendChild(li);
+        };
+
+        addOption(this.#defaultThemeName ?? 'default___normal', 'Default');
         this.#themeList.forEach((val) => {
-            html += `<li><a href="#" onclick="wnThemeSwitcher.setActiveStyle('${val.dir}___${val.type}');">${val.title}</a></li>`;
+            addOption(this.#themeKey(val), val.title);
         });
-        newEl.innerHTML = html;
-        el.parentNode.insertBefore(newEl, el.nextSibling);
+
+        holder.appendChild(list);
+        trigger.parentNode.insertBefore(holder, trigger.nextSibling);
     }
 
     insertElement() {
@@ -86,23 +199,16 @@ class ThemeSwitcher {
     }
 
     setActiveStyle(value) {
-        const cookie = localStorage.getItem("wnCurTheme");
+        const prev = localStorage.getItem("wnCurTheme");
 
-        if (cookie) {
-            try {
-                document.getElementById(cookie).remove();
-                document.getElementById(cookie + '___icon').remove();
-            } catch (e) {
-                console.log(e);
-            }
+        if (prev) {
+            const oldLink = document.getElementById(prev);
+            if (oldLink) oldLink.remove();
         }
 
-        if (this.#position === 'usernav') {
-            try {
-                document.getElementById('wnThemeSwitcherOptions').remove();
-            } catch(e) {
-                console.log(e);
-            }
+        const options = document.getElementById('wnThemeSwitcherOptions');
+        if (options) {
+            options.remove();
         }
 
         if (value === 'default___normal') {
@@ -111,12 +217,15 @@ class ThemeSwitcher {
         }
 
         const val = value.split('___');
-        const dir = val[0];
-        const type = val[1];
+        const category = val[0];
+        const dir = val[1];
 
-        const theme = `<link id="${value}" rel="stylesheet" type="text/css" href="${this.#baseURL + dir}/${(type === 'special') ? 'panel.css' : 'styles.css'}" />`
-            + `${(type === 'normal') ? `<link id="${value}___icon" rel="stylesheet" type="text/css" href="${this.#baseURL + dir}/icon_spritemap.css" />` : ''}`
-        document.head.insertAdjacentHTML('beforeend', theme);
+        const link = document.createElement('link');
+        link.id = value;
+        link.rel = 'stylesheet';
+        link.type = 'text/css';
+        link.href = `${this.#baseURL}${category}/${dir}/styles.css`;
+        document.head.appendChild(link);
 
         localStorage.setItem("wnCurTheme", value);
     }
